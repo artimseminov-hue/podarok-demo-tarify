@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru" data-theme="plum">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Сайт не должен попадать в поиск -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#27131d">
+  <title>Для тебя ❤️</title>
+  <meta name="description" content="Наша маленькая вечность">
+  <!-- Превью ссылки в Telegram и мессенджерах (заполняет build.js) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Для тебя ❤️">
+  <meta property="og:description" content="Наша маленькая вечность">
+  <meta property="og:image" content="og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Фон: звёзды и боке -->
+  <canvas id="bg" aria-hidden="true"></canvas>
+
+  <!-- Экран-«замок» (если в content.json включён password) -->
+  <div class="lock" id="lock" hidden></div>
+
+  <header class="topbar" id="topbar" hidden>
+    <div class="progress" aria-label="Прогресс путешествия"><i id="progressBar"></i></div>
+    <div class="progress-label" id="progressLabel"></div>
+    <button class="icon-btn" id="musicBtn" hidden aria-label="Музыка вкл/выкл"></button>
+  </header>
+
+  <main class="stage" id="stage" aria-live="polite"></main>
+
+  <nav class="bottom-nav" id="bottomNav" hidden aria-label="Навигация">
+    <button class="icon-btn big" id="prevBtn" aria-label="Назад">
+      <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <div class="nav-hint" id="navHint"></div>
+    <button class="icon-btn big" id="nextBtn" aria-label="Дальше">
+      <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </nav>
+
+  <div class="watermark" id="watermark" hidden aria-hidden="true"></div>
+  <!-- Экран загрузки «Подарок открывается…» (виден сразу, ещё до скриптов) -->
+  <div class="loader" id="loader" aria-live="polite">
+    <div class="loader-heart" aria-hidden="true">♥</div>
+    <p class="loader-text">Подарок открывается…</p>
+    <div class="loader-bar"><i id="loaderBar"></i></div>
+  </div>
+  <!-- «Нажми, чтобы открыть подарок» и само интро (их заполняет js/intro.js) -->
+  <div class="gate" id="gate" hidden></div>
+  <div class="intro" id="intro" hidden></div>
+
+  <script src="content.js"></script>
+  <script src="vendor/gsap.min.js"></script>
+  <script src="vendor/Draggable.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
