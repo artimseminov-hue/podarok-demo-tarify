@@ -95,15 +95,11 @@ p { margin: 0.4rem 0 0.9rem; }
   overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   padding: calc(64px + env(safe-area-inset-top, 0px)) 20px calc(var(--nav-h) + 24px);
-  /* Под нижней панелью контент плавно гаснет — ничего не налезает на кнопки и подсказку */
-  -webkit-mask-image: linear-gradient(#000 calc(100% - var(--nav-h) - 18px), transparent calc(100% - var(--nav-h) + 6px));
-  mask-image: linear-gradient(#000 calc(100% - var(--nav-h) - 18px), transparent calc(100% - var(--nav-h) + 6px));
   backface-visibility: hidden;
   will-change: transform, opacity;
 }
 /* высота нижней панели навигации (кнопки 52px + отступы + safe area) */
 :root { --nav-h: calc(76px + env(safe-area-inset-bottom, 0px)); }
-.screen[data-type="cover"] { -webkit-mask-image: none; mask-image: none; }
 .screen[data-type="cover"] { padding-top: calc(28px + env(safe-area-inset-top, 0px)); padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
 .screen-inner { max-width: 560px; min-height: 100%; margin: 0 auto; display: flex; flex-direction: column; justify-content: center; }
 @media (min-width: 700px) { .screen { padding-left: 40px; padding-right: 40px; } }
@@ -124,7 +120,10 @@ p { margin: 0.4rem 0 0.9rem; }
   position: fixed; z-index: 5; left: 0; right: 0; bottom: 0;
   padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  background: linear-gradient(transparent, var(--bg-1) 70%);
+  /* Плотная подложка: контент, уехавший под панель, не налезает на кнопки и подсказку.
+     (Без mask-image на экране главы — на iPhone маска тормозит анимации.) */
+  padding-top: 30px;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--bg-1) 92%, transparent) 38%, var(--bg-1) 60%);
   pointer-events: none;
 }
 .bottom-nav > * { pointer-events: auto; }
@@ -358,6 +357,13 @@ img.broken { visibility: hidden; }
 .choice.right { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 18%, transparent); opacity: 1; }
 .choice.wrong { border-color: var(--accent); opacity: 1; }
 .reaction { min-height: 1.6em; font-size: 1.5rem; color: var(--accent); margin: 12px 0 0; }
+.q-in { animation: qIn 0.5s ease-out both; }
+.q-in .choice { animation: qChoice 0.4s ease-out both; animation-delay: calc(0.15s + var(--i, 0) * 0.07s); }
+.q-pop { animation: qIn 0.4s ease-out both; }
+@keyframes qIn { from { opacity: 0; transform: translateY(16px); } }
+@keyframes qChoice { from { opacity: 0; transform: translateX(-16px); } }
+.lite .q-in, .lite .q-in .choice, .lite .q-pop { animation: none; }
+@media (prefers-reduced-motion: reduce) { .q-in, .q-in .choice, .q-pop { animation: none; } }
 .quiz-score { font-size: 3.2rem; color: var(--gold); margin: 0; }
 
 /* --- letter: конверт и письмо --- */

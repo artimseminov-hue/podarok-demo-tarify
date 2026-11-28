@@ -18,6 +18,9 @@
      или телефон явно слабый (мало ядер и памяти). */
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const weak = (navigator.hardwareConcurrency || 8) <= 4 && (navigator.deviceMemory || 8) <= 3;
+  // Если телефон на мгновение «подвис», GSAP по умолчанию замедляет все анимации, и они могут
+  // надолго застрять на полпути. Отключаем это: после паузы анимация сразу догоняет нужный момент.
+  if (window.gsap) gsap.ticker.lagSmoothing(0);
   G.lite = reduced || weak || /[?&]lite\b/.test(location.search);
   G.reduced = reduced;
   if (G.lite) document.documentElement.classList.add('lite');
@@ -2263,12 +2266,12 @@
           <div class="question">
             <p class="muted">Вопрос ${n + 1} из ${qs.length}</p>
             <h3>${G.esc(G.fill(q.q))}</h3>
-            <div class="choices">${(q.options || []).map((o, i) => `<button class="choice" data-o="${i}">${G.esc(o)}</button>`).join('')}</div>
+            <div class="choices">${(q.options || []).map((o, i) => `<button class="choice" data-o="${i}" style="--i:${i}">${G.esc(o)}</button>`).join('')}</div>
             <p class="reaction hand" aria-live="polite"></p>
             <div class="actions"><button class="button primary small" data-nextq hidden>${n + 1 < qs.length ? 'Следующий вопрос →' : 'Узнать результат →'}</button></div>
           </div>`;
-        if (window.gsap && !G.lite) gsap.from(box.firstElementChild, { opacity: 0, y: 20, duration: 0.5 });
-        if (window.gsap && !G.lite) gsap.from(G.$$('.choice', box), { opacity: 0, x: -16, stagger: 0.07, duration: 0.4, delay: 0.15 });
+        // Появление — CSS-анимацией (класс .q-in): её ведёт сам браузер, и на телефоне она не может «застрять» на полпути
+        box.firstElementChild.classList.add('q-in');
       };
 
       const result = () => {
@@ -2303,7 +2306,7 @@
         rx.textContent = ok ? (q.right || RIGHT[n % RIGHT.length]) : (q.wrong || WRONG[n % WRONG.length]);
         if (ok) { const r = b.getBoundingClientRect(); G.hearts(r.left + r.width / 2, r.top, 10); G.vibrate(20); }
         else { G.vibrate([40, 30, 40]); if (window.gsap) gsap.fromTo(b, { x: -8 }, { x: 0, duration: 0.5, ease: 'elastic.out(1,0.3)' }); }
-        if (window.gsap) gsap.from(rx, { opacity: 0, y: 8, duration: 0.4 });
+        rx.classList.toggle('q-pop', false); void rx.offsetWidth; rx.classList.add('q-pop');
         box.querySelector('[data-nextq]').hidden = false;
       });
       show();
